@@ -1,0 +1,30 @@
+# Virtual environment
+venv/
+.venv/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Python cache & build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Jupyter Notebooks
+.ipynb_checkpoints/
+
+# Data & generated embeddings (uncomment if tracked elsewhere)
+# data/raw/
+# data/processed/
+# embeddings/
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
