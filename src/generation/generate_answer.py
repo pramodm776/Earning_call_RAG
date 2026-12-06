@@ -3,7 +3,7 @@ from pathlib import Path
 import os
 
 from dotenv import load_dotenv
-from openai import OpenAI
+from google import genai
 
 from src.retrieval.search import search_transcript
 
@@ -11,60 +11,65 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 load_dotenv(PROJECT_ROOT / ".env")
 
-api_key = os.getenv("OPENAI_API_KEY")
+api_key = os.getenv("GEMINI_API_KEY")
 
 if not api_key:
-    raise ValueError("OPENAI_API_KEY not found in .env file")
+    raise ValueError("GEMINI_API_KEY not found in .env file")
 
-client = OpenAI(api_key=api_key)
+client = genai.Client(api_key=api_key)
+
+MODEL_NAME = "gemini-3.8-flash"
 
 
 def generate_answer(question):
 
-    # Retrieve relevant transcript chunks
+    # Step 1: Retrieve relevant chunks
     retrieved_chunks = search_transcript(question)
 
     if not retrieved_chunks:
-        return "I could not find relevant information in the transcript."
+        return "No relevant information found in the transcript."
 
-    # Build context from retrieved chunks
+    # Step 2: Build context
     context = ""
 
     for chunk in retrieved_chunks:
         context += f"""
-        Source: {chunk['source_file']}
-        Page: {chunk['page_number']}
-        Content: {chunk['text']}
+Source: {chunk['source_file']}
+Page: {chunk['page_number']}
+Content: {chunk['text']}
+Similarity: {chunk['similarity_score']}
 
-        """
+"""
 
+    # Step 3: Create prompt
     prompt = f"""
-    You are an earnings call analysis assistant.
+You are an earnings call analysis assistant.
 
-    Answer the user's question using ONLY the provided transcript context.
+Answer the user's question using ONLY the transcript context.
 
-    Rules:
-    1. Do not invent financial figures or facts.
-    2. If the answer is not available in the context, say so.
-    3. Cite the source page number for factual claims.
-    4. Keep the answer clear and concise.
+Rules:
+1. Do not invent financial figures or facts.
+2. If information is unavailable, say so.
+3. Cite the source page for factual claims.
+4. Keep the answer clear and concise.
+5. Do not use outside knowledge.
 
-    Transcript Context:
-    {context}
+TRANSCRIPT CONTEXT:
+{context}
 
-    User Question:
-    {question}
+USER QUESTION:
+{question}
 
-    Provide your answer with source citations.
-    """
+Provide your answer with source citations.
+"""
 
-    # Send prompt to the LLM
-    response = client.responses.create(
-        model="gpt-4.1-mini",
-        input=prompt
+    # Step 4: Generate answer using Gemini
+    response = client.models.generate_content(
+        model=MODEL_NAME,
+        contents=prompt
     )
 
-    return response.output_text
+    return response.text
 
 
 if __name__ == "__main__":
@@ -73,5 +78,5 @@ if __name__ == "__main__":
 
     answer = generate_answer(question)
 
-    print("\n========== GENERATED ANSWER ==========")
+    print("\n========== GEMINI ANSWER ==========")
     print(answer)
