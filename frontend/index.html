@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Earnings Call Analyzer</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <header>
+            <h1>📊 Earnings Call Analyzer</h1>
+            <p>AI-powered financial document analysis</p>
+        </header>
+
+        <main>
+            <section class="question-section">
+                <h2>Ask your financial question</h2>
+
+                <textarea id="question" placeholder="Example: What was the revenue growth in Q2 FY2026?"></textarea>
+
+                <button id="askButton" onclick="askQuestion()">
+                    Ask Gemini
+                </button>
+
+                <p id="status"></p>
+            </section>
+
+            <section class="answer-section">
+                <h2>AI Generated Answer</h2>
+
+                <div id="answer">
+                    Your answer will appear here...
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            Powered by MiniLM, FAISS, FastAPI and Gemini
+        </footer>
+
+    </div>
+
+    <script src="/static/script.js"></script>
+</body>
+
+</html>
