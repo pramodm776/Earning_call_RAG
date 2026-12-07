@@ -30,6 +30,7 @@ class QuestionRequest(BaseModel):
 class AnswerResponse(BaseModel):
     question: str
     answer: str
+    sources: list[dict]
 
 
 # Home route - serve frontend
@@ -49,11 +50,12 @@ def ask_question(request: QuestionRequest):
         )
 
     try:
-        answer = generate_answer(request.question)
+        result = generate_answer(request.question)
 
         return AnswerResponse(
             question=request.question,
-            answer=answer
+            answer=result["answer"],
+            sources=result["sources"]
         )
 
     except Exception as error:

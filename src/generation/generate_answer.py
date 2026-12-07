@@ -29,13 +29,16 @@ MODEL_NAME = "gemini-3.8-flash"
 
 def generate_answer(question):
 
-    # Step 1: Retrieve relevant chunks using FAISS
+    # Step 1: Retrieve relevant chunks
     print("\nSearching transcript...")
 
     retrieved_chunks = search_transcript(question)
 
     if not retrieved_chunks:
-        return "No relevant information found in the transcript."
+        return {
+            "answer": "No relevant information found in the transcript.",
+            "sources": []
+        }
 
     print(f"Retrieved {len(retrieved_chunks)} relevant chunks.")
 
@@ -48,7 +51,6 @@ Source: {chunk['source_file']}
 Page: {chunk['page_number']}
 Content: {chunk['text']}
 Similarity: {chunk['similarity_score']}
-
 """
 
     # Step 3: Create prompt
@@ -75,7 +77,7 @@ USER QUESTION:
 Provide your answer with source citations.
 """
 
-    # Step 4: Generate answer with automatic retries
+    # Step 4: Generate answer with retries
     max_attempts = 3
 
     for attempt in range(max_attempts):
@@ -89,13 +91,18 @@ Provide your answer with source citations.
             )
 
             if not response.text:
-                return "Gemini returned an empty response. Please try again."
+                answer = "Gemini returned an empty response."
+            else:
+                answer = response.text
 
-            return response.text
+            # Step 5: Return answer AND sources
+            return {
+                "answer": answer,
+                "sources": retrieved_chunks
+            }
 
         except errors.ServerError as error:
 
-            # Retry only temporary server errors (503)
             if error.code != 503 or attempt == max_attempts - 1:
                 raise
 
@@ -109,7 +116,10 @@ Provide your answer with source citations.
 
             time.sleep(wait_time)
 
-    return "Gemini is currently unavailable. Please try again later."
+    return {
+        "answer": "Gemini is currently unavailable. Please try again later.",
+        "sources": retrieved_chunks
+    }
 
 
 if __name__ == "__main__":
@@ -117,10 +127,18 @@ if __name__ == "__main__":
     question = input("\nAsk your earnings call question: ")
 
     try:
-        answer = generate_answer(question)
+        result = generate_answer(question)
 
         print("\n========== GEMINI ANSWER ==========")
-        print(answer)
+        print(result["answer"])
+
+        print("\n========== RETRIEVED SOURCES ==========")
+
+        for source in result["sources"]:
+            print("\nSource:", source["source_file"])
+            print("Page:", source["page_number"])
+            print("Similarity:", source["similarity_score"])
+            print("Content:", source["text"])
 
     except Exception as error:
         print("\n========== ERROR ==========")
