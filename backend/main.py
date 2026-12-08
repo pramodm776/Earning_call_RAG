@@ -25,11 +25,13 @@ app = FastAPI(
 
 # Frontend directory
 FRONTEND_DIR = Path(__file__).resolve().parents[1] / "frontend"
+EMBEDDINGS_DIR = Path(__file__).resolve().parents[1] / "embeddings"
 
 
 # Request model
 class QuestionRequest(BaseModel):
     question: str
+    document_name: str
 
 
 # Response model
@@ -46,6 +48,7 @@ def home():
 
 
 # Ask endpoint - RAG pipeline
+
 @app.post("/ask", response_model=AnswerResponse)
 def ask_question(request: QuestionRequest):
 
@@ -55,8 +58,30 @@ def ask_question(request: QuestionRequest):
             detail="Question cannot be empty"
         )
 
+    if not request.document_name.strip():
+        raise HTTPException(
+            status_code=400,
+            detail="Please select a document"
+        )
+
+    # Validate selected document
+    document_dir = EMBEDDINGS_DIR / request.document_name
+
+    if (
+        not document_dir.is_dir()
+        or not (document_dir / "faiss_index.bin").is_file()
+        or not (document_dir / "metadata.jsonl").is_file()
+    ):
+        raise HTTPException(
+            status_code=404,
+            detail="Selected document is not available or indexed"
+        )
+
     try:
-        result = generate_answer(request.question)
+        result = generate_answer(
+            request.question,
+            request.document_name
+        )
 
         return AnswerResponse(
             question=request.question,
@@ -69,6 +94,7 @@ def ask_question(request: QuestionRequest):
             status_code=500,
             detail=str(error)
         )
+
 
 
 
@@ -107,6 +133,39 @@ async def upload_pdf(file: UploadFile = File(...)):
         "total_vectors": embedding_result["total_vectors"],
         "faiss_index": index_file.name
     }
+
+
+
+@app.get("/documents")
+def get_documents():
+
+    documents = []
+
+    if not EMBEDDINGS_DIR.exists():
+        return {"documents": documents}
+
+    # Find all document folders
+    for folder in EMBEDDINGS_DIR.iterdir():
+
+        if not folder.is_dir():
+            continue
+
+        index_file = folder / "faiss_index.bin"
+        metadata_file = folder / "metadata.jsonl"
+
+        # Include only fully indexed documents
+        if index_file.exists() and metadata_file.exists():
+
+            documents.append({
+                "document_name": folder.name,
+                "display_name": folder.name.replace("_", " ")
+            })
+
+    return {
+        "total_documents": len(documents),
+        "documents": documents
+    }
+
 
 
 

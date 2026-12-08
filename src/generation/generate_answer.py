@@ -10,7 +10,7 @@ from google.genai import errors
 from src.retrieval.search import search_transcript
 
 
-# Project configuration
+# 1. Project configuration
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 load_dotenv(PROJECT_ROOT / ".env")
@@ -21,18 +21,21 @@ if not api_key:
     raise ValueError("GEMINI_API_KEY not found in .env file")
 
 
-# Initialize Gemini client
+# 2. Initialize Gemini client
 client = genai.Client(api_key=api_key)
 
 MODEL_NAME = "gemini-3.8-flash"
 
 
-def generate_answer(question):
+def generate_answer(question, document_name):
 
-    # Step 1: Retrieve relevant chunks
+    # Step 1: Retrieve relevant chunks from selected document
     print("\nSearching transcript...")
 
-    retrieved_chunks = search_transcript(question)
+    retrieved_chunks = search_transcript(
+        question,
+        document_name
+    )
 
     if not retrieved_chunks:
         return {
@@ -48,6 +51,8 @@ def generate_answer(question):
     for chunk in retrieved_chunks:
         context += f"""
 Source: {chunk['source_file']}
+Company: {chunk['company']}
+Quarter: {chunk['quarter']}
 Page: {chunk['page_number']}
 Content: {chunk['text']}
 Similarity: {chunk['similarity_score']}
@@ -90,12 +95,13 @@ Provide your answer with source citations.
                 contents=prompt
             )
 
-            if not response.text:
-                answer = "Gemini returned an empty response."
-            else:
-                answer = response.text
+            answer = (
+                response.text
+                if response.text
+                else "Gemini returned an empty response."
+            )
 
-            # Step 5: Return answer AND sources
+            # Step 5: Return answer and sources
             return {
                 "answer": answer,
                 "sources": retrieved_chunks
@@ -124,10 +130,14 @@ Provide your answer with source citations.
 
 if __name__ == "__main__":
 
+    document_name = input(
+        "\nEnter document name (example: chunks): "
+    ).strip()
+
     question = input("\nAsk your earnings call question: ")
 
     try:
-        result = generate_answer(question)
+        result = generate_answer(question, document_name)
 
         print("\n========== GEMINI ANSWER ==========")
         print(result["answer"])
