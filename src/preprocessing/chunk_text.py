@@ -17,23 +17,18 @@ CHUNK_OVERLAP = 50
 STEP_SIZE = CHUNK_SIZE - CHUNK_OVERLAP
 
 
-# 3. Document metadata
-# Update these values when using another transcript.
-DOCUMENT_METADATA = {
-    "company": "Northstar Technologies Ltd. (Fictional)",
-    "quarter": "Q2 FY2026 (Fictional)",
+# 3. Default metadata
+# Do not assign another company's transcript to Northstar.
+DEFAULT_METADATA = {
+    "company": "Not specified",
+    "quarter": "Not specified",
     "speaker": "Multiple speakers"
 }
 
 
 def split_into_chunks(words):
-    """
-    Divide words into smaller chunks
-    with overlapping content.
-    """
 
     chunks = []
-
     start = 0
 
     while start < len(words):
@@ -52,14 +47,16 @@ def split_into_chunks(words):
     return chunks
 
 
-def process_document(file_path):
+def process_document(file_path, document_metadata=None):
+
+    file_path = Path(file_path)
 
     print(f"\nProcessing: {file_path.name}")
 
     # Read extracted text
     text = file_path.read_text(encoding="utf-8")
 
-    # Separate pages using markers from PDF extraction
+    # Separate pages
     page_parts = re.split(
         r"--- PAGE (\d+) ---",
         text
@@ -69,23 +66,30 @@ def process_document(file_path):
 
     chunk_id = 0
 
-    # Each page is processed separately to preserve page citations
+    # Use supplied metadata or safe defaults
+    metadata = DEFAULT_METADATA.copy()
+
+    if document_metadata:
+        metadata.update(document_metadata)
+
+    # Process each page separately
     for index in range(1, len(page_parts), 2):
 
         page_number = int(page_parts[index])
 
         page_text = page_parts[index + 1]
 
-        # Clean unnecessary whitespace
-        page_text = re.sub(r"\s+", " ", page_text).strip()
+        page_text = re.sub(
+            r"\s+",
+            " ",
+            page_text
+        ).strip()
 
         if not page_text:
             continue
 
-        # Convert page text into words
         words = page_text.split()
 
-        # Generate chunks
         chunks = split_into_chunks(words)
 
         for chunk in chunks:
@@ -96,9 +100,9 @@ def process_document(file_path):
                 "chunk_id": chunk_id,
                 "source_file": file_path.name,
                 "page_number": page_number,
-                "company": DOCUMENT_METADATA["company"],
-                "quarter": DOCUMENT_METADATA["quarter"],
-                "speaker": DOCUMENT_METADATA["speaker"],
+                "company": metadata["company"],
+                "quarter": metadata["quarter"],
+                "speaker": metadata["speaker"],
                 "text": chunk
             }
 
@@ -107,11 +111,53 @@ def process_document(file_path):
     return all_chunks
 
 
+# 4. Process one uploaded document
+def process_single_document(file_path, document_metadata=None):
+
+    PROCESSED_DIR.mkdir(
+        parents=True,
+        exist_ok=True
+    )
+
+    # Generate chunks
+    chunks = process_document(
+        file_path,
+        document_metadata
+    )
+
+    if not chunks:
+        raise ValueError("No text chunks generated from this document.")
+
+    # Create a separate JSONL file for this document
+    file_path = Path(file_path)
+
+    output_file = PROCESSED_DIR / f"{file_path.stem}_chunks.jsonl"
+
+    with output_file.open("w", encoding="utf-8") as file:
+
+        for chunk in chunks:
+            file.write(
+                json.dumps(chunk, ensure_ascii=False) + "\n"
+            )
+
+    print("\nChunking successful!")
+    print("Total chunks:", len(chunks))
+    print("Saved:", output_file)
+
+    return {
+        "chunks_file": output_file,
+        "total_chunks": len(chunks)
+    }
+
+
+# 5. Manual batch processing
 def main():
 
-    PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
+    PROCESSED_DIR.mkdir(
+        parents=True,
+        exist_ok=True
+    )
 
-    # Find extracted TXT files, excluding previous chunk output
     txt_files = [
         file for file in PROCESSED_DIR.glob("*.txt")
         if file.name != "chunks.txt"
@@ -119,7 +165,6 @@ def main():
 
     if not txt_files:
         print("No extracted TXT files found!")
-        print("Run extract_pdf.py first.")
         return
 
     all_chunks = []
@@ -128,20 +173,22 @@ def main():
 
         try:
             chunks = process_document(file_path)
+
             all_chunks.extend(chunks)
 
-            print(f"Chunks generated: {len(chunks)}")
+            print("Chunks generated:", len(chunks))
 
         except Exception as error:
             print(f"Error processing {file_path.name}: {error}")
 
-    # Save chunks as JSON Lines
     output_file = PROCESSED_DIR / "chunks.jsonl"
 
     with output_file.open("w", encoding="utf-8") as file:
 
         for chunk in all_chunks:
-            file.write(json.dumps(chunk, ensure_ascii=False) + "\n")
+            file.write(
+                json.dumps(chunk, ensure_ascii=False) + "\n"
+            )
 
     print("\n========== CHUNKING COMPLETE ==========")
     print("Total chunks:", len(all_chunks))

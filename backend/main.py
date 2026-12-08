@@ -8,6 +8,7 @@ from pydantic import BaseModel
 from fastapi import UploadFile, File
 from backend.upload import save_uploaded_pdf
 from src.ingestion.extract_pdf import process_pdf
+from src.preprocessing.chunk_text import process_single_document
 
 from src.generation.generate_answer import generate_answer
 
@@ -72,6 +73,7 @@ def ask_question(request: QuestionRequest):
 # PDF Upload endpoint
 
 # PDF Upload and Extraction endpoint
+
 @app.post("/upload")
 async def upload_pdf(file: UploadFile = File(...)):
 
@@ -81,11 +83,17 @@ async def upload_pdf(file: UploadFile = File(...)):
     # Step 2: Extract PDF text
     processed_file = process_pdf(result["saved_path"])
 
+    # Step 3: Generate chunks
+    chunk_result = process_single_document(processed_file)
+
     return {
-        "message": "PDF uploaded and processed successfully",
+        "message": "PDF uploaded, extracted and chunked successfully",
         "filename": result["filename"],
-        "processed_file": processed_file.name
+        "processed_file": processed_file.name,
+        "chunks_file": chunk_result["chunks_file"].name,
+        "total_chunks": chunk_result["total_chunks"]
     }
+
 
 
 
