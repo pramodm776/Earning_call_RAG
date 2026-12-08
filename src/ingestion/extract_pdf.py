@@ -32,6 +32,36 @@ def extract_text_from_pdf(pdf_path):
     return "\n".join(extracted_pages)
 
 
+
+# Process one uploaded PDF
+def process_pdf(pdf_path):
+
+    pdf_path = Path(pdf_path)
+
+    # Extract text
+    extracted_text = extract_text_from_pdf(pdf_path)
+
+    if not extracted_text.strip():
+        raise ValueError("No readable text found in the PDF.")
+
+    # Create processed directory
+    PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
+
+    # Save extracted text
+    output_file = PROCESSED_DIR / f"{pdf_path.stem}.txt"
+
+    output_file.write_text(
+        extracted_text,
+        encoding="utf-8"
+    )
+
+    print("PDF extraction successful!")
+    print("Extracted text saved:", output_file)
+
+    return output_file
+
+
+
 # 3. Main function
 def main():
 

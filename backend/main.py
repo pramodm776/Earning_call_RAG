@@ -5,6 +5,9 @@ from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
+from fastapi import UploadFile, File
+from backend.upload import save_uploaded_pdf
+from src.ingestion.extract_pdf import process_pdf
 
 from src.generation.generate_answer import generate_answer
 
@@ -63,6 +66,28 @@ def ask_question(request: QuestionRequest):
             status_code=500,
             detail=str(error)
         )
+
+
+
+# PDF Upload endpoint
+
+# PDF Upload and Extraction endpoint
+@app.post("/upload")
+async def upload_pdf(file: UploadFile = File(...)):
+
+    # Step 1: Save uploaded PDF
+    result = await save_uploaded_pdf(file)
+
+    # Step 2: Extract PDF text
+    processed_file = process_pdf(result["saved_path"])
+
+    return {
+        "message": "PDF uploaded and processed successfully",
+        "filename": result["filename"],
+        "processed_file": processed_file.name
+    }
+
+
 
 
 # Serve CSS, JavaScript and other frontend assets
