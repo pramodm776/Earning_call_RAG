@@ -8,59 +8,58 @@ from sentence_transformers import SentenceTransformer
 
 # 1. Project directories
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-
-PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"
 EMBEDDINGS_DIR = PROJECT_ROOT / "embeddings"
 
-CHUNKS_FILE = PROCESSED_DIR / "chunks.jsonl"
-
-
-# 2. Select embedding model
+# 2. Embedding model
 MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
 
 
-def load_chunks():
-
+def load_chunks(chunks_file):
     chunks = []
 
-    with CHUNKS_FILE.open("r", encoding="utf-8") as file:
-
+    with chunks_file.open("r", encoding="utf-8") as file:
         for line in file:
-
             if line.strip():
                 chunks.append(json.loads(line))
 
     return chunks
 
 
-def generate_embeddings():
+def generate_embeddings(chunks_file):
 
-    # Create embeddings directory
-    EMBEDDINGS_DIR.mkdir(parents=True, exist_ok=True)
+    chunks_file = Path(chunks_file)
 
-    # Check input file
-    if not CHUNKS_FILE.exists():
-        print("chunks.jsonl not found!")
-        return
+    # Check whether the chunks file exists
+    if not chunks_file.exists():
+        raise FileNotFoundError(
+            f"Chunks file not found: {chunks_file}"
+        )
 
-    # Load document chunks
-    chunks = load_chunks()
+    # Load chunks
+    chunks = load_chunks(chunks_file)
 
     if not chunks:
-        print("No chunks found!")
-        return
+        raise ValueError("No chunks found!")
 
-    print("Total chunks:", len(chunks))
+    print("\nTotal chunks:", len(chunks))
+
+    # Create a separate folder for this document
+    document_name = chunks_file.stem
+
+    if document_name.endswith("_chunks"):
+        document_name = document_name[:-7]
+
+    document_embeddings_dir = EMBEDDINGS_DIR / document_name
+    document_embeddings_dir.mkdir(parents=True, exist_ok=True)
 
     # Load embedding model
     print("\nLoading embedding model...")
-
     model = SentenceTransformer(MODEL_NAME)
 
     # Extract text from chunks
     texts = [chunk["text"] for chunk in chunks]
 
-    # Convert text into vectors
+    # Generate embeddings
     print("\nGenerating embeddings...")
 
     embeddings = model.encode(
@@ -72,30 +71,38 @@ def generate_embeddings():
 
     embeddings = np.asarray(embeddings, dtype=np.float32)
 
-    # Save numerical vectors
-    output_file = EMBEDDINGS_DIR / "vectors.npy"
+    # Save vectors
+    vectors_file = document_embeddings_dir / "vectors.npy"
+    np.save(vectors_file, embeddings)
 
-    np.save(output_file, embeddings)
-
-    # Save corresponding chunk metadata
-    metadata_file = EMBEDDINGS_DIR / "metadata.jsonl"
+    # Save metadata
+    metadata_file = document_embeddings_dir / "metadata.jsonl"
 
     with metadata_file.open("w", encoding="utf-8") as file:
-
         for chunk in chunks:
             file.write(
                 json.dumps(chunk, ensure_ascii=False) + "\n"
             )
 
-    # Display results
     print("\n========== EMBEDDINGS COMPLETE ==========")
-
+    print("Document:", document_name)
     print("Total vectors:", len(embeddings))
     print("Vector dimensions:", embeddings.shape[1])
-
-    print("Saved vectors:", output_file)
+    print("Saved vectors:", vectors_file)
     print("Saved metadata:", metadata_file)
+
+    return {
+        "document_name": document_name,
+        "vectors_file": vectors_file,
+        "metadata_file": metadata_file,
+        "total_vectors": len(embeddings)
+    }
 
 
 if __name__ == "__main__":
-    generate_embeddings()
+    # Test using an existing chunks file
+    sample_file = (
+        PROJECT_ROOT / "data" / "processed" / "chunks.jsonl"
+    )
+
+    generate_embeddings(sample_file)

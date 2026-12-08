@@ -11,6 +11,8 @@ from src.ingestion.extract_pdf import process_pdf
 from src.preprocessing.chunk_text import process_single_document
 
 from src.generation.generate_answer import generate_answer
+from embeddings.generate_embeddings import generate_embeddings
+from embeddings.build_faiss_index import build_faiss_index
 
 
 # Initialize FastAPI
@@ -74,6 +76,7 @@ def ask_question(request: QuestionRequest):
 
 # PDF Upload and Extraction endpoint
 
+
 @app.post("/upload")
 async def upload_pdf(file: UploadFile = File(...)):
 
@@ -86,12 +89,23 @@ async def upload_pdf(file: UploadFile = File(...)):
     # Step 3: Generate chunks
     chunk_result = process_single_document(processed_file)
 
+    # Step 4: Generate embeddings
+    embedding_result = generate_embeddings(
+        chunk_result["chunks_file"]
+    )
+
+    # Step 5: Build FAISS index
+    index_file = build_faiss_index(
+        embedding_result["document_name"]
+    )
+
     return {
-        "message": "PDF uploaded, extracted and chunked successfully",
+        "message": "PDF uploaded and indexed successfully!",
         "filename": result["filename"],
         "processed_file": processed_file.name,
-        "chunks_file": chunk_result["chunks_file"].name,
-        "total_chunks": chunk_result["total_chunks"]
+        "total_chunks": chunk_result["total_chunks"],
+        "total_vectors": embedding_result["total_vectors"],
+        "faiss_index": index_file.name
     }
 
 
