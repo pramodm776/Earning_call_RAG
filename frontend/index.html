@@ -18,25 +18,73 @@
         </header>
 
         <main>
+
             <section class="question-section">
+
                 <h2>Ask your financial question</h2>
 
-                <textarea id="question" placeholder="Example: What was the revenue growth in Q2 FY2026?"></textarea>
+                <!-- Upload PDF -->
+                <div class="upload-section">
+
+                    <h3>Upload Earnings Call PDF</h3>
+
+                    <label for="company">Company Name</label>
+                    <input type="text" id="company" placeholder="Example: TCS">
+
+                    <label for="quarter">Financial Quarter</label>
+                    <input type="text" id="quarter" placeholder="Example: Q2 FY2026">
+
+                    <label for="pdfFile">Select PDF</label>
+                    <input type="file" id="pdfFile" accept=".pdf,application/pdf">
+
+                    <button id="uploadButton" onclick="uploadDocument()">
+                        Upload Document
+                    </button>
+
+                    <p id="uploadStatus"></p>
+
+                </div>
+
+                <!-- Company and Quarter Filters -->
+                <div class="filter-section">
+
+                    <h3>Filter Earnings Call Documents</h3>
+
+                    <label for="companyFilter">Company</label>
+                    <select id="companyFilter">
+                        <option value="">All Companies</option>
+                    </select>
+
+                    <label for="quarterFilter">Financial Quarter</label>
+                    <select id="quarterFilter">
+                        <option value="">All Quarters</option>
+                    </select>
+
+                </div>
+
+                <!-- Question Input -->
+                <textarea id="question"
+                    placeholder="Example: Compare revenue growth between TCS and Infosys."></textarea>
 
                 <button id="askButton" onclick="askQuestion()">
                     Ask Gemini
                 </button>
 
                 <p id="status"></p>
+
             </section>
 
+            <!-- Answer Section -->
             <section class="answer-section">
+
                 <h2>AI Generated Answer</h2>
 
                 <div id="answer">
                     Your answer will appear here...
                 </div>
+
             </section>
+
         </main>
 
         <footer>
@@ -46,6 +94,7 @@
     </div>
 
     <script src="/static/script.js"></script>
+
 </body>
 
 </html>

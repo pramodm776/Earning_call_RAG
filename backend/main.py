@@ -1,11 +1,11 @@
 
 from pathlib import Path
-
+import json
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
-from fastapi import UploadFile, File
+from fastapi import UploadFile, File, Form
 from backend.upload import save_uploaded_pdf
 from src.ingestion.extract_pdf import process_pdf
 from src.preprocessing.chunk_text import process_single_document
@@ -49,38 +49,30 @@ def home():
 
 # Ask endpoint - RAG pipeline
 
+
 @app.post("/ask", response_model=AnswerResponse)
 def ask_question(request: QuestionRequest):
 
+    # Validate question
     if not request.question.strip():
         raise HTTPException(
             status_code=400,
             detail="Question cannot be empty"
         )
 
-    if not request.document_name.strip():
-        raise HTTPException(
-            status_code=400,
-            detail="Please select a document"
-        )
+    # Normalize optional filters
+    company = request.company.strip() if request.company else None
+    quarter = request.quarter.strip() if request.quarter else None
 
-    # Validate selected document
-    document_dir = EMBEDDINGS_DIR / request.document_name
-
-    if (
-        not document_dir.is_dir()
-        or not (document_dir / "faiss_index.bin").is_file()
-        or not (document_dir / "metadata.jsonl").is_file()
-    ):
-        raise HTTPException(
-            status_code=404,
-            detail="Selected document is not available or indexed"
-        )
+    company = company or None
+    quarter = quarter or None
 
     try:
+        # Search across multiple documents
         result = generate_answer(
             request.question,
-            request.document_name
+            company=company,
+            quarter=quarter
         )
 
         return AnswerResponse(
@@ -97,30 +89,52 @@ def ask_question(request: QuestionRequest):
 
 
 
-
 # PDF Upload endpoint
 
 # PDF Upload and Extraction endpoint
 
 
-@app.post("/upload")
-async def upload_pdf(file: UploadFile = File(...)):
 
-    # Step 1: Save uploaded PDF
+@app.post("/upload")
+async def upload_pdf(
+    file: UploadFile = File(...),
+    company: str = Form(...),
+    quarter: str = Form(...)
+):
+    # Validate metadata
+    company = company.strip()
+    quarter = quarter.strip()
+
+    if not company or not quarter:
+        raise HTTPException(
+            status_code=400,
+            detail="Company and quarter are required."
+        )
+
+    # 1. Save uploaded PDF
     result = await save_uploaded_pdf(file)
 
-    # Step 2: Extract PDF text
+    # 2. Extract PDF text
     processed_file = process_pdf(result["saved_path"])
 
-    # Step 3: Generate chunks
-    chunk_result = process_single_document(processed_file)
+    # 3. Prepare document metadata
+    document_metadata = {
+        "company": company,
+        "quarter": quarter
+    }
 
-    # Step 4: Generate embeddings
+    # 4. Generate chunks with metadata
+    chunk_result = process_single_document(
+        processed_file,
+        document_metadata=document_metadata
+    )
+
+    # 5. Generate embeddings
     embedding_result = generate_embeddings(
         chunk_result["chunks_file"]
     )
 
-    # Step 5: Build FAISS index
+    # 6. Build FAISS index
     index_file = build_faiss_index(
         embedding_result["document_name"]
     )
@@ -128,7 +142,8 @@ async def upload_pdf(file: UploadFile = File(...)):
     return {
         "message": "PDF uploaded and indexed successfully!",
         "filename": result["filename"],
-        "processed_file": processed_file.name,
+        "company": company,
+        "quarter": quarter,
         "total_chunks": chunk_result["total_chunks"],
         "total_vectors": embedding_result["total_vectors"],
         "faiss_index": index_file.name
@@ -142,7 +157,10 @@ def get_documents():
     documents = []
 
     if not EMBEDDINGS_DIR.exists():
-        return {"documents": documents}
+        return {
+            "total_documents": 0,
+            "documents": documents
+        }
 
     # Find all document folders
     for folder in EMBEDDINGS_DIR.iterdir():
@@ -154,12 +172,32 @@ def get_documents():
         metadata_file = folder / "metadata.jsonl"
 
         # Include only fully indexed documents
-        if index_file.exists() and metadata_file.exists():
+        if not index_file.exists() or not metadata_file.exists():
+            continue
 
-            documents.append({
-                "document_name": folder.name,
-                "display_name": folder.name.replace("_", " ")
-            })
+        company = None
+        quarter = None
+
+        # Read metadata from the first chunk
+        try:
+            with metadata_file.open("r", encoding="utf-8") as file:
+                first_line = file.readline()
+
+                if first_line.strip():
+                    metadata = json.loads(first_line)
+
+                    company = metadata.get("company")
+                    quarter = metadata.get("quarter")
+
+        except (json.JSONDecodeError, OSError):
+            continue
+
+        documents.append({
+            "document_name": folder.name,
+            "display_name": folder.name.replace("_", " "),
+            "company": company,
+            "quarter": quarter
+        })
 
     return {
         "total_documents": len(documents),

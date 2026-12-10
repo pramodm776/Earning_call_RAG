@@ -97,3 +97,88 @@ footer {
     color: #667085;
     font-size: 14px;
 }
+
+
+.document-section {
+    margin-bottom: 20px;
+    text-align: left;
+}
+
+.document-section label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+}
+
+.document-section select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #dce2e8;
+    border-radius: 8px;
+    font-size: 15px;
+    background: white;
+    cursor: pointer;
+}
+
+.upload-section {
+    margin-bottom: 24px;
+    padding: 18px;
+    background: #f5f7fb;
+    border: 1px solid #dce2e8;
+    border-radius: 10px;
+    text-align: left;
+}
+
+.upload-section h3 {
+    margin-top: 0;
+    margin-bottom: 12px;
+    font-size: 17px;
+}
+
+.upload-section label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.upload-section input[type="text"] {
+    width: 100%;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    border: 1px solid #dce2e8;
+    border-radius: 8px;
+    font-size: 14px;
+    background: white;
+}
+
+.upload-section input[type="file"] {
+    display: block;
+    width: 100%;
+    margin: 12px 0;
+    padding: 10px;
+    background: white;
+    border: 1px solid #dce2e8;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.upload-section button {
+    padding: 10px 18px;
+    background: #198754;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.upload-section button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+#uploadStatus {
+    margin-top: 12px;
+    color: #667085;
+    font-size: 14px;
+}

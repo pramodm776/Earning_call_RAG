@@ -10,9 +10,11 @@ from sentence_transformers import SentenceTransformer
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 EMBEDDINGS_DIR = PROJECT_ROOT / "embeddings"
 
+
 # 2. Model configuration
 MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
-TOP_K = 3
+TOP_K = 5
+
 
 # 3. Load embedding model once
 print("Loading embedding model...")
@@ -20,93 +22,127 @@ model = SentenceTransformer(MODEL_NAME)
 print("Embedding model ready!")
 
 
-def search_transcript(question, document_name):
+def search_transcript(question, company=None, quarter=None):
 
-    # Find selected document folder
-    document_dir = EMBEDDINGS_DIR / document_name
+    if not EMBEDDINGS_DIR.exists():
+        raise FileNotFoundError("Embeddings directory not found.")
 
-    index_file = document_dir / "faiss_index.bin"
-    metadata_file = document_dir / "metadata.jsonl"
-
-    # Check files
-    if not index_file.exists():
-        raise FileNotFoundError(
-            f"FAISS index not found for: {document_name}"
-        )
-
-    if not metadata_file.exists():
-        raise FileNotFoundError(
-            f"Metadata not found for: {document_name}"
-        )
-
-    # Load FAISS index
-    index = faiss.read_index(str(index_file))
-
-    # Load metadata
-    metadata = []
-
-    with metadata_file.open("r", encoding="utf-8") as file:
-        for line in file:
-            if line.strip():
-                metadata.append(json.loads(line))
-
-    # Validate index and metadata
-    if index.ntotal != len(metadata):
-        raise ValueError(
-            "FAISS index and metadata count do not match."
-        )
-
-    if index.ntotal == 0:
-        return []
-
-    # Convert question into embedding
+    # 4. Convert question into embedding
     question_vector = model.encode(
         [question],
         normalize_embeddings=True,
         convert_to_numpy=True
     )
 
-    # Search selected document
-    scores, indices = index.search(
-        question_vector,
-        min(TOP_K, index.ntotal)
-    )
+    all_results = []
 
-    results = []
+    # 5. Search every document index
+    for document_dir in EMBEDDINGS_DIR.iterdir():
 
-    for score, idx in zip(scores[0], indices[0]):
-
-        if idx == -1:
+        if not document_dir.is_dir():
             continue
 
-        result = metadata[idx].copy()
-        result["similarity_score"] = float(score)
+        index_file = document_dir / "faiss_index.bin"
+        metadata_file = document_dir / "metadata.jsonl"
 
-        results.append(result)
+        # Skip folders without a complete index
+        if not index_file.exists() or not metadata_file.exists():
+            continue
 
-    return results
+        index = faiss.read_index(str(index_file))
+
+        # Load metadata
+        metadata = []
+
+        with metadata_file.open("r", encoding="utf-8") as file:
+            for line in file:
+                if line.strip():
+                    metadata.append(json.loads(line))
+
+        # Validate index and metadata
+        if index.ntotal != len(metadata):
+            raise ValueError(
+                f"Index and metadata mismatch: {document_dir.name}"
+            )
+
+        if index.ntotal == 0:
+            continue
+
+        # Search all vectors in this document
+        scores, indices = index.search(
+            question_vector,
+            index.ntotal
+        )
+
+        # 6. Apply company and quarter filters
+        for score, idx in zip(scores[0], indices[0]):
+
+            if idx == -1:
+                continue
+
+            result = metadata[idx].copy()
+
+            result_company = str(
+                result.get("company", "")
+            ).strip().casefold()
+
+            result_quarter = str(
+                result.get("quarter", "")
+            ).strip().casefold()
+
+            if company and result_company != company.strip().casefold():
+                continue
+
+            if quarter and result_quarter != quarter.strip().casefold():
+                continue
+
+            result["similarity_score"] = float(score)
+            result["document_name"] = document_dir.name
+
+            all_results.append(result)
+
+    # 7. Sort results by similarity
+    all_results.sort(
+        key=lambda item: item["similarity_score"],
+        reverse=True
+    )
+
+    # 8. Return the best matching chunks
+    return all_results[:TOP_K]
 
 
 if __name__ == "__main__":
 
-    document_name = input(
-        "\nEnter document name (example: chunks): "
+    question = input(
+        "\nAsk a financial question: "
     ).strip()
 
-    question = input(
-        "\nAsk a question about the earnings call: "
+    company = input(
+        "Enter company name (or press Enter for all): "
+    ).strip() or None
+
+    quarter = input(
+        "Enter quarter (or press Enter for all): "
+    ).strip() or None
+
+    results = search_transcript(
+        question,
+        company=company,
+        quarter=quarter
     )
 
-    results = search_transcript(question, document_name)
-
     print("\n========== SEARCH RESULTS ==========")
+
+    if not results:
+        print("No matching results found.")
 
     for i, result in enumerate(results, start=1):
 
         print(f"\nResult {i}")
-        print("Company:", result["company"])
-        print("Quarter:", result["quarter"])
-        print("Page:", result["page_number"])
+        print("Document:", result["document_name"])
+        print("Company:", result.get("company"))
+        print("Quarter:", result.get("quarter"))
+        print("Page:", result.get("page_number"))
         print(
             "Similarity:",
             round(result["similarity_score"], 4)

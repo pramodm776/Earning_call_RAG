@@ -27,19 +27,20 @@ client = genai.Client(api_key=api_key)
 MODEL_NAME = "gemini-3.8-flash"
 
 
-def generate_answer(question, document_name):
+def generate_answer(question, company=None, quarter=None):
 
-    # Step 1: Retrieve relevant chunks from selected document
-    print("\nSearching transcript...")
+    # Step 1: Retrieve relevant chunks
+    print("\nSearching across earnings call documents...")
 
     retrieved_chunks = search_transcript(
         question,
-        document_name
+        company=company,
+        quarter=quarter
     )
 
     if not retrieved_chunks:
         return {
-            "answer": "No relevant information found in the transcript.",
+            "answer": "No relevant information found in the available transcripts.",
             "sources": []
         }
 
@@ -50,12 +51,13 @@ def generate_answer(question, document_name):
 
     for chunk in retrieved_chunks:
         context += f"""
-Source: {chunk['source_file']}
-Company: {chunk['company']}
-Quarter: {chunk['quarter']}
-Page: {chunk['page_number']}
-Content: {chunk['text']}
-Similarity: {chunk['similarity_score']}
+Document: {chunk.get('document_name', 'Unknown')}
+Source: {chunk.get('source_file', 'Unknown')}
+Company: {chunk.get('company', 'Not specified')}
+Quarter: {chunk.get('quarter', 'Not specified')}
+Page: {chunk.get('page_number', 'Unknown')}
+Content: {chunk.get('text', '')}
+Similarity: {chunk.get('similarity_score', 0)}
 """
 
     # Step 3: Create prompt
@@ -67,11 +69,13 @@ Answer the user's question using ONLY the transcript context.
 Rules:
 1. Do not invent financial figures or facts.
 2. If information is unavailable, say so.
-3. Cite the source page for factual claims.
+3. Cite the company, quarter and source page for factual claims.
 4. Keep the answer clear and concise.
 5. Do not use outside knowledge.
 6. Clearly distinguish calculated values from figures
    explicitly stated in the transcript.
+7. When comparing companies or quarters, clearly identify
+   which figures belong to which company and quarter.
 
 TRANSCRIPT CONTEXT:
 {context}
@@ -130,14 +134,24 @@ Provide your answer with source citations.
 
 if __name__ == "__main__":
 
-    document_name = input(
-        "\nEnter document name (example: chunks): "
+    question = input(
+        "\nAsk your earnings call question: "
     ).strip()
 
-    question = input("\nAsk your earnings call question: ")
+    company = input(
+        "Enter company name (or press Enter for all): "
+    ).strip() or None
+
+    quarter = input(
+        "Enter quarter (or press Enter for all): "
+    ).strip() or None
 
     try:
-        result = generate_answer(question, document_name)
+        result = generate_answer(
+            question,
+            company=company,
+            quarter=quarter
+        )
 
         print("\n========== GEMINI ANSWER ==========")
         print(result["answer"])
@@ -145,10 +159,12 @@ if __name__ == "__main__":
         print("\n========== RETRIEVED SOURCES ==========")
 
         for source in result["sources"]:
-            print("\nSource:", source["source_file"])
-            print("Page:", source["page_number"])
-            print("Similarity:", source["similarity_score"])
-            print("Content:", source["text"])
+            print("\nCompany:", source.get("company"))
+            print("Quarter:", source.get("quarter"))
+            print("Document:", source.get("document_name"))
+            print("Page:", source.get("page_number"))
+            print("Similarity:", source.get("similarity_score"))
+            print("Content:", source.get("text"))
 
     except Exception as error:
         print("\n========== ERROR ==========")
