@@ -1,1 +1,11 @@
 # Python dependencies for Earnings-Call-Analyzer
+fastapi
+uvicorn
+python-multipart
+pydantic
+pypdf
+sentence-transformers
+faiss-cpu
+numpy
+google-genai
+python-dotenv

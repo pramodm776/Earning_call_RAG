@@ -105,6 +105,8 @@ def process_document(file_path, document_metadata=None):
                 "speaker": metadata["speaker"],
                 "text": chunk
             }
+            if metadata.get("content_hash"):
+                chunk_data["content_hash"] = metadata["content_hash"]
 
             all_chunks.append(chunk_data)
 

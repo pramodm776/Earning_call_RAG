@@ -27,7 +27,7 @@ client = genai.Client(api_key=api_key)
 MODEL_NAME = "gemini-3.8-flash"
 
 
-def generate_answer(question, company=None, quarter=None):
+def generate_answer(question, company=None, quarter=None, document_name=None):
 
     # Step 1: Retrieve relevant chunks
     print("\nSearching across earnings call documents...")
@@ -35,7 +35,8 @@ def generate_answer(question, company=None, quarter=None):
     retrieved_chunks = search_transcript(
         question,
         company=company,
-        quarter=quarter
+        quarter=quarter,
+        document_name=document_name
     )
 
     if not retrieved_chunks:

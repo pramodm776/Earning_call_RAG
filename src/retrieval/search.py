@@ -22,7 +22,7 @@ model = SentenceTransformer(MODEL_NAME)
 print("Embedding model ready!")
 
 
-def search_transcript(question, company=None, quarter=None):
+def search_transcript(question, company=None, quarter=None, document_name=None):
 
     if not EMBEDDINGS_DIR.exists():
         raise FileNotFoundError("Embeddings directory not found.")
@@ -36,8 +36,17 @@ def search_transcript(question, company=None, quarter=None):
 
     all_results = []
 
-    # 5. Search every document index
-    for document_dir in EMBEDDINGS_DIR.iterdir():
+    if document_name:
+        embeddings_root = EMBEDDINGS_DIR.resolve()
+        target_dir = (embeddings_root / document_name).resolve()
+        if target_dir.parent != embeddings_root or not target_dir.is_dir():
+            return []
+        candidate_dirs = [target_dir]
+    else:
+        candidate_dirs = list(EMBEDDINGS_DIR.iterdir())
+
+    # 5. Search candidate document index(es)
+    for document_dir in candidate_dirs:
 
         if not document_dir.is_dir():
             continue
