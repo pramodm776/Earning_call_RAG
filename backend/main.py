@@ -31,8 +31,8 @@ EMBEDDINGS_DIR = Path(__file__).resolve().parents[1] / "embeddings"
 # Request model
 class QuestionRequest(BaseModel):
     question: str
-    document_name: str
-
+    company: str | None = None
+    quarter: str | None = None
 
 # Response model
 class AnswerResponse(BaseModel):
@@ -53,22 +53,16 @@ def home():
 @app.post("/ask", response_model=AnswerResponse)
 def ask_question(request: QuestionRequest):
 
-    # Validate question
     if not request.question.strip():
         raise HTTPException(
             status_code=400,
             detail="Question cannot be empty"
         )
 
-    # Normalize optional filters
     company = request.company.strip() if request.company else None
     quarter = request.quarter.strip() if request.quarter else None
 
-    company = company or None
-    quarter = quarter or None
-
     try:
-        # Search across multiple documents
         result = generate_answer(
             request.question,
             company=company,

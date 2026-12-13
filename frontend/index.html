@@ -45,34 +45,49 @@
 
                 </div>
 
+
                 <!-- Company and Quarter Filters -->
                 <div class="filter-section">
 
                     <h3>Filter Earnings Call Documents</h3>
 
-                    <label for="companyFilter">Company</label>
+                    <label for="companyFilter">
+                        Select Company
+                    </label>
+
                     <select id="companyFilter">
                         <option value="">All Companies</option>
                     </select>
 
-                    <label for="quarterFilter">Financial Quarter</label>
+                    <label for="quarterFilter">
+                        Select Financial Quarter
+                    </label>
+
                     <select id="quarterFilter">
                         <option value="">All Quarters</option>
                     </select>
 
                 </div>
 
+
                 <!-- Question Input -->
-                <textarea id="question"
-                    placeholder="Example: Compare revenue growth between TCS and Infosys."></textarea>
+                <div class="question-input-section">
 
-                <button id="askButton" onclick="askQuestion()">
-                    Ask Gemini
-                </button>
+                    <h3>Ask a Question</h3>
 
-                <p id="status"></p>
+                    <textarea id="question"
+                        placeholder="Example: Compare revenue growth between TCS and Infosys."></textarea>
+
+                    <button id="askButton" onclick="askQuestion()">
+                        Ask Gemini
+                    </button>
+
+                    <p id="status"></p>
+
+                </div>
 
             </section>
+
 
             <!-- Answer Section -->
             <section class="answer-section">
@@ -86,6 +101,7 @@
             </section>
 
         </main>
+
 
         <footer>
             Powered by MiniLM, FAISS, FastAPI and Gemini

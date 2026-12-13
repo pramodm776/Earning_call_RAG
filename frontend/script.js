@@ -1,4 +1,7 @@
 
+// ==========================================
+// 1. LOAD COMPANY AND QUARTER FILTERS
+// ==========================================
 
 async function loadDocuments() {
 
@@ -7,6 +10,7 @@ async function loadDocuments() {
     const status = document.getElementById("status");
 
     try {
+
         const response = await fetch("/documents");
         const data = await response.json();
 
@@ -32,33 +36,61 @@ async function loadDocuments() {
             )
         ];
 
-        companyFilter.innerHTML =
-            '<option value="">All Companies</option>';
+        // Reset company dropdown
+        companyFilter.innerHTML = "";
 
-        quarterFilter.innerHTML =
-            '<option value="">All Quarters</option>';
+        const allCompanies = document.createElement("option");
+        allCompanies.value = "";
+        allCompanies.textContent = "All Companies";
+        companyFilter.appendChild(allCompanies);
 
         companies.forEach(company => {
+
             const option = document.createElement("option");
+
             option.value = company;
             option.textContent = company;
+
             companyFilter.appendChild(option);
+
         });
+
+
+        // Reset quarter dropdown
+        quarterFilter.innerHTML = "";
+
+        const allQuarters = document.createElement("option");
+        allQuarters.value = "";
+        allQuarters.textContent = "All Quarters";
+        quarterFilter.appendChild(allQuarters);
 
         quarters.forEach(quarter => {
+
             const option = document.createElement("option");
+
             option.value = quarter;
             option.textContent = quarter;
+
             quarterFilter.appendChild(option);
+
         });
 
-        status.textContent = "Company and quarter filters loaded!";
+        status.textContent = `${documents.length} indexed documents loaded.`;
 
-    } catch (error) {
-        status.textContent = "Error: " + error.message;
     }
+
+    catch (error) {
+
+        status.textContent = "Error loading documents: " + error.message;
+
+    }
+
 }
 
+
+// ==========================================
+// 2. UPLOAD AND PROCESS PDF
+// ==========================================
 
 async function uploadDocument() {
 
@@ -70,27 +102,41 @@ async function uploadDocument() {
     const uploadStatus = document.getElementById("uploadStatus");
 
     const file = fileInput.files[0];
+
     const company = companyInput.value.trim();
     const quarter = quarterInput.value.trim();
 
+
+    // Validate inputs
     if (!file) {
+
         uploadStatus.textContent = "Please select a PDF file.";
         return;
+
     }
 
     if (!company || !quarter) {
+
         uploadStatus.textContent = "Please enter company and quarter.";
         return;
+
     }
 
     if (!file.name.toLowerCase().endsWith(".pdf")) {
+
         uploadStatus.textContent = "Only PDF files are allowed.";
         return;
+
     }
 
+
     try {
+
         uploadButton.disabled = true;
-        uploadStatus.textContent = "Uploading and processing PDF...";
+
+        uploadStatus.textContent =
+            "Uploading PDF and generating embeddings... Please wait.";
+
 
         const formData = new FormData();
 
@@ -98,34 +144,58 @@ async function uploadDocument() {
         formData.append("company", company);
         formData.append("quarter", quarter);
 
+
         const response = await fetch("/upload", {
+
             method: "POST",
             body: formData
+
         });
+
 
         const data = await response.json();
 
         if (!response.ok) {
+
             throw new Error(data.detail || "Upload failed");
+
         }
 
-        uploadStatus.textContent =
-            `${data.filename} uploaded and indexed successfully!`;
 
+        uploadStatus.textContent =
+            `${data.filename} uploaded and indexed successfully! ` +
+            `Chunks: ${data.total_chunks}`;
+
+
+        // Refresh filters after successful upload
         await loadDocuments();
 
+
+        // Clear upload fields
         fileInput.value = "";
         companyInput.value = "";
         quarterInput.value = "";
 
-    } catch (error) {
-        uploadStatus.textContent = "Error: " + error.message;
-
-    } finally {
-        uploadButton.disabled = false;
     }
+
+    catch (error) {
+
+        uploadStatus.textContent = "Upload error: " + error.message;
+
+    }
+
+    finally {
+
+        uploadButton.disabled = false;
+
+    }
+
 }
 
+
+// ==========================================
+// 3. ASK QUESTION AND GENERATE ANSWER
+// ==========================================
 
 async function askQuestion() {
 
@@ -136,95 +206,175 @@ async function askQuestion() {
 
     const answerBox = document.getElementById("answer");
     const status = document.getElementById("status");
-    const button = document.getElementById("askButton");
+    const askButton = document.getElementById("askButton");
 
+
+    // Validate question
     if (!question) {
+
         status.textContent = "Please enter a question.";
         return;
+
     }
 
+
     try {
-        button.disabled = true;
-        status.textContent = "Searching documents and generating answer...";
 
-        answerBox.innerHTML = "";
+        askButton.disabled = true;
 
+        status.textContent =
+            "Searching transcripts and generating answer...";
+
+        answerBox.textContent = "Please wait...";
+
+
+        // Send question and filters to FastAPI
         const response = await fetch("/ask", {
+
             method: "POST",
+
             headers: {
                 "Content-Type": "application/json"
             },
+
             body: JSON.stringify({
+
                 question: question,
+
                 company: company || null,
+
                 quarter: quarter || null
+
             })
+
         });
+
 
         const data = await response.json();
 
         if (!response.ok) {
-            throw new Error(data.detail || "Something went wrong");
+
+            const errorMessage =
+                typeof data.detail === "string"
+                    ? data.detail
+                    : JSON.stringify(data.detail || data);
+
+            throw new Error(errorMessage || "Unable to generate answer");
         }
 
-        const answerTitle = document.createElement("h3");
-        answerTitle.textContent = "AI Generated Answer";
 
-        const answerContent = document.createElement("p");
-        answerContent.textContent = data.answer;
+        // Display generated answer
+        answerBox.innerHTML = "";
 
-        answerBox.appendChild(answerTitle);
-        answerBox.appendChild(answerContent);
+        const answerText = document.createElement("p");
+        answerText.textContent = data.answer;
 
-        const sourceTitle = document.createElement("h3");
-        sourceTitle.textContent = "Retrieved Sources";
+        answerBox.appendChild(answerText);
 
-        answerBox.appendChild(sourceTitle);
 
-        if (data.sources && data.sources.length > 0) {
+        // Display source citations
+        const sources = data.sources || [];
 
-            data.sources.forEach((source, index) => {
+        if (sources.length > 0) {
+
+            const sourceHeading = document.createElement("h3");
+
+            sourceHeading.textContent = "Sources";
+
+            answerBox.appendChild(sourceHeading);
+
+
+            sources.forEach((source, index) => {
 
                 const sourceCard = document.createElement("div");
+
                 sourceCard.className = "source-card";
 
-                const heading = document.createElement("h4");
-                heading.textContent =
-                    `Source ${index + 1} - ${source.company} - ${source.quarter}`;
 
-                const page = document.createElement("p");
-                page.textContent = `Page: ${source.page_number}`;
+                const sourceTitle = document.createElement("h4");
 
-                const similarity = document.createElement("p");
-                similarity.textContent =
-                    `Similarity Score: ${Number(source.similarity_score).toFixed(4)}`;
+                sourceTitle.textContent = `Source ${index + 1}`;
 
-                const content = document.createElement("p");
-                content.textContent = source.text;
+                sourceCard.appendChild(sourceTitle);
 
-                sourceCard.appendChild(heading);
-                sourceCard.appendChild(page);
-                sourceCard.appendChild(similarity);
-                sourceCard.appendChild(content);
+
+                const details = document.createElement("p");
+
+                details.textContent =
+                    `Company: ${source.company || "Unknown"} | ` +
+                    `Quarter: ${source.quarter || "Unknown"} | ` +
+                    `Page: ${source.page_number ?? "Unknown"}`;
+
+                sourceCard.appendChild(details);
+
+
+                if (source.similarity_score !== undefined) {
+
+                    const score = document.createElement("p");
+
+                    score.textContent =
+                        `Similarity: ${Number(source.similarity_score).toFixed(4)}`;
+
+                    sourceCard.appendChild(score);
+
+                }
+
+
+                if (source.text) {
+
+                    const excerpt = document.createElement("p");
+
+                    excerpt.textContent = source.text;
+
+                    sourceCard.appendChild(excerpt);
+
+                }
+
 
                 answerBox.appendChild(sourceCard);
+
             });
 
-        } else {
-            const noSources = document.createElement("p");
-            noSources.textContent = "No relevant sources found.";
-            answerBox.appendChild(noSources);
         }
+
+        else {
+
+            const noSources = document.createElement("p");
+
+            noSources.textContent = "No source citations were returned.";
+
+            answerBox.appendChild(noSources);
+
+        }
+
 
         status.textContent = "Answer generated successfully!";
 
-    } catch (error) {
+    }
+
+    catch (error) {
+
+        answerBox.textContent = "Unable to generate answer.";
+
         status.textContent = "Error: " + error.message;
 
-    } finally {
-        button.disabled = false;
     }
+
+    finally {
+
+        askButton.disabled = false;
+
+    }
+
 }
 
 
-document.addEventListener("DOMContentLoaded", loadDocuments);
+// ==========================================
+// 4. INITIALIZE APPLICATION
+// ==========================================
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    loadDocuments();
+
+});
