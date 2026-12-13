@@ -11,35 +11,59 @@ EMBEDDINGS_DIR = PROJECT_ROOT / "embeddings"
 
 def build_faiss_index(document_name):
 
-    # Document-specific folder
+    # 2. Document-specific folder
     document_dir = EMBEDDINGS_DIR / document_name
 
     vectors_file = document_dir / "vectors.npy"
     index_file = document_dir / "faiss_index.bin"
 
-    # Check vectors
+    # 3. Validate document directory
+    if not document_dir.is_dir():
+        raise FileNotFoundError(
+            f"Document directory not found: {document_dir}"
+        )
+
     if not vectors_file.exists():
         raise FileNotFoundError(
             f"Vectors not found: {vectors_file}"
         )
 
-    # Load embeddings
-    vectors = np.load(vectors_file)
+    # 4. Load embeddings
+    vectors = np.load(
+        vectors_file,
+        allow_pickle=False
+    )
 
     print("Vectors loaded:", vectors.shape)
 
-    if vectors.ndim != 2 or len(vectors) == 0:
-        raise ValueError("Invalid or empty embeddings.")
+    if vectors.ndim != 2 or vectors.shape[0] == 0:
+        raise ValueError(
+            "Invalid or empty embeddings."
+        )
 
-    # Create FAISS index
+    if not np.isfinite(vectors).all():
+        raise ValueError(
+            "Embeddings contain NaN or infinite values."
+        )
+
+    vectors = np.ascontiguousarray(
+        vectors,
+        dtype=np.float32
+    )
+
+    # 5. Create FAISS index
     dimension = vectors.shape[1]
+
     index = faiss.IndexFlatIP(dimension)
 
-    # Add vectors
+    # 6. Add vectors
     index.add(vectors)
 
-    # Save index
-    faiss.write_index(index, str(index_file))
+    # 7. Save index
+    faiss.write_index(
+        index,
+        str(index_file)
+    )
 
     print("\n========== FAISS INDEX CREATED ==========")
     print("Document:", document_name)
@@ -51,4 +75,5 @@ def build_faiss_index(document_name):
 
 
 if __name__ == "__main__":
+
     build_faiss_index("chunks")

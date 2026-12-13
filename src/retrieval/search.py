@@ -2,6 +2,7 @@
 from pathlib import Path
 import json
 import faiss
+import threading
 
 from sentence_transformers import SentenceTransformer
 
@@ -15,19 +16,43 @@ EMBEDDINGS_DIR = PROJECT_ROOT / "embeddings"
 MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
 TOP_K = 5
 
-
-# 3. Load embedding model once
-print("Loading embedding model...")
-model = SentenceTransformer(MODEL_NAME)
-print("Embedding model ready!")
+# 3. Lazy-load embedding model
+_model = None
+_model_lock = threading.Lock()
 
 
-def search_transcript(question, company=None, quarter=None, document_name=None):
+def get_embedding_model():
+    global _model
+
+    if _model is None:
+        with _model_lock:
+            if _model is None:
+                print("Loading embedding model...")
+                _model = SentenceTransformer(
+                    MODEL_NAME,
+                    device="cpu"
+                )
+                print("Embedding model ready!")
+
+    return _model
+
+
+def search_transcript(
+    question,
+    company=None,
+    quarter=None,
+    document_name=None
+):
 
     if not EMBEDDINGS_DIR.exists():
-        raise FileNotFoundError("Embeddings directory not found.")
+        raise FileNotFoundError(
+            "Embeddings directory not found."
+        )
 
-    # 4. Convert question into embedding
+    # 4. Load model only when a question is asked
+    model = get_embedding_model()
+
+    # 5. Convert question into embedding
     question_vector = model.encode(
         [question],
         normalize_embeddings=True,
@@ -38,14 +63,24 @@ def search_transcript(question, company=None, quarter=None, document_name=None):
 
     if document_name:
         embeddings_root = EMBEDDINGS_DIR.resolve()
-        target_dir = (embeddings_root / document_name).resolve()
-        if target_dir.parent != embeddings_root or not target_dir.is_dir():
-            return []
-        candidate_dirs = [target_dir]
-    else:
-        candidate_dirs = list(EMBEDDINGS_DIR.iterdir())
+        target_dir = (
+            embeddings_root / document_name
+        ).resolve()
 
-    # 5. Search candidate document index(es)
+        if (
+            target_dir.parent != embeddings_root
+            or not target_dir.is_dir()
+        ):
+            return []
+
+        candidate_dirs = [target_dir]
+
+    else:
+        candidate_dirs = list(
+            EMBEDDINGS_DIR.iterdir()
+        )
+
+    # 6. Search candidate documents
     for document_dir in candidate_dirs:
 
         if not document_dir.is_dir():
@@ -54,19 +89,28 @@ def search_transcript(question, company=None, quarter=None, document_name=None):
         index_file = document_dir / "faiss_index.bin"
         metadata_file = document_dir / "metadata.jsonl"
 
-        # Skip folders without a complete index
-        if not index_file.exists() or not metadata_file.exists():
+        if (
+            not index_file.exists()
+            or not metadata_file.exists()
+        ):
             continue
 
-        index = faiss.read_index(str(index_file))
+        index = faiss.read_index(
+            str(index_file)
+        )
 
-        # Load metadata
         metadata = []
 
-        with metadata_file.open("r", encoding="utf-8") as file:
+        with metadata_file.open(
+            "r",
+            encoding="utf-8"
+        ) as file:
+
             for line in file:
                 if line.strip():
-                    metadata.append(json.loads(line))
+                    metadata.append(
+                        json.loads(line)
+                    )
 
         # Validate index and metadata
         if index.ntotal != len(metadata):
@@ -77,14 +121,17 @@ def search_transcript(question, company=None, quarter=None, document_name=None):
         if index.ntotal == 0:
             continue
 
-        # Search all vectors in this document
+        # Search document vectors
         scores, indices = index.search(
             question_vector,
             index.ntotal
         )
 
-        # 6. Apply company and quarter filters
-        for score, idx in zip(scores[0], indices[0]):
+        # 7. Apply company and quarter filters
+        for score, idx in zip(
+            scores[0],
+            indices[0]
+        ):
 
             if idx == -1:
                 continue
@@ -99,10 +146,16 @@ def search_transcript(question, company=None, quarter=None, document_name=None):
                 result.get("quarter", "")
             ).strip().casefold()
 
-            if company and result_company != company.strip().casefold():
+            if (
+                company
+                and result_company != company.strip().casefold()
+            ):
                 continue
 
-            if quarter and result_quarter != quarter.strip().casefold():
+            if (
+                quarter
+                and result_quarter != quarter.strip().casefold()
+            ):
                 continue
 
             result["similarity_score"] = float(score)
@@ -110,13 +163,12 @@ def search_transcript(question, company=None, quarter=None, document_name=None):
 
             all_results.append(result)
 
-    # 7. Sort results by similarity
+    # 8. Sort by similarity
     all_results.sort(
         key=lambda item: item["similarity_score"],
         reverse=True
     )
 
-    # 8. Return the best matching chunks
     return all_results[:TOP_K]
 
 
@@ -145,7 +197,10 @@ if __name__ == "__main__":
     if not results:
         print("No matching results found.")
 
-    for i, result in enumerate(results, start=1):
+    for i, result in enumerate(
+        results,
+        start=1
+    ):
 
         print(f"\nResult {i}")
         print("Document:", result["document_name"])

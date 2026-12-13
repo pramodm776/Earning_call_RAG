@@ -1,8 +1,9 @@
 
 from pathlib import Path
 import json
-import numpy as np
+import threading
 
+import numpy as np
 from sentence_transformers import SentenceTransformer
 
 
@@ -12,6 +13,34 @@ EMBEDDINGS_DIR = PROJECT_ROOT / "embeddings"
 
 # 2. Embedding model
 MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
+
+# 3. Lazy-loaded model
+_model = None
+_model_lock = threading.Lock()
+
+
+def get_embedding_model():
+    """
+    Load the embedding model only when required.
+    Reuse the same model instance for future requests.
+    """
+
+    global _model
+
+    if _model is None:
+        with _model_lock:
+            # Double-check after acquiring the lock
+            if _model is None:
+                print("\nLoading embedding model...")
+
+                _model = SentenceTransformer(
+                    MODEL_NAME,
+                    device="cpu"
+                )
+
+                print("Embedding model loaded successfully.")
+
+    return _model
 
 
 def load_chunks(chunks_file):
@@ -52,9 +81,8 @@ def generate_embeddings(chunks_file):
     document_embeddings_dir = EMBEDDINGS_DIR / document_name
     document_embeddings_dir.mkdir(parents=True, exist_ok=True)
 
-    # Load embedding model
-    print("\nLoading embedding model...")
-    model = SentenceTransformer(MODEL_NAME)
+    # Load or reuse embedding model
+    model = get_embedding_model()
 
     # Extract text from chunks
     texts = [chunk["text"] for chunk in chunks]
@@ -100,7 +128,7 @@ def generate_embeddings(chunks_file):
 
 
 if __name__ == "__main__":
-    # Test using an existing chunks file
+
     sample_file = (
         PROJECT_ROOT / "data" / "processed" / "chunks.jsonl"
     )
