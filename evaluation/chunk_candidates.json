@@ -1,0 +1,752 @@
+[
+  {
+    "id": 1,
+    "question": "What was the Q2 operating margin?",
+    "candidates": [
+      {
+        "document_name": "chunks",
+        "chunk_id": 1,
+        "page_number": 1,
+        "keyword_score": 3
+      },
+      {
+        "document_name": "earningscall (1)",
+        "chunk_id": 3,
+        "page_number": 3,
+        "keyword_score": 3
+      },
+      {
+        "document_name": "earningscall (1)",
+        "chunk_id": 4,
+        "page_number": 4,
+        "keyword_score": 3
+      }
+    ],
+    "relevant_chunks": []
+  },
+  {
+    "id": 2,
+    "question": "How much did the operating margin increase sequentially?",
+    "candidates": [
+      {
+        "document_name": "earningscall",
+        "chunk_id": 5,
+        "page_number": 5,
+        "keyword_score": 4
+      },
+      {
+        "document_name": "earningscall",
+        "chunk_id": 7,
+        "page_number": 6,
+        "keyword_score": 4
+      },
+      {
+        "document_name": "earningscall (1)",
+        "chunk_id": 4,
+        "page_number": 4,
+        "keyword_score": 4
+      }
+    ],
+    "relevant_chunks": []
+  },
+  {
+    "id": 3,
+    "question": "What was the Q2 earnings per share in rupees?",
+    "candidates": [
+      {
+        "document_name": "earningscall (1)",
+        "chunk_id": 2,
+        "page_number": 2,
+        "keyword_score": 3
+      },
+      {
+        "document_name": "chunks",
+        "chunk_id": 1,
+        "page_number": 1,
+        "keyword_score": 2
+      },
+      {
+        "document_name": "earningscall (1)",
+        "chunk_id": 1,
+        "page_number": 1,
+        "keyword_score": 2
+      }
+    ],
+    "relevant_chunks": []
+  },
+  {
+    "id": 4,
+    "question": "What was the year-on-year growth in EPS?",
+    "candidates": [
+      {
+        "document_name": "earningscall",
+        "chunk_id": 5,
+        "page_number": 5,
+        "keyword_score": 3
+      },
+      {
+        "document_name": "earningscall (1)",
+        "chunk_id": 4,
+        "page_number": 4,
+        "keyword_score": 3
+      },
+      {
+        "document_name": "earningscall (2)",
+        "chunk_id": 4,
+        "page_number": 4,
+        "keyword_score": 3
+      }
+    ],
+    "relevant_chunks": []
+  },
+  {
+    "id": 5,
+    "question": "What was the revenue growth in Q2?",
+    "candidates": [
+      {
+        "document_name": "earningscall",
+        "chunk_id": 10,
+        "page_number": 8,
+        "keyword_score": 3
+      },
+      {
+        "document_name": "earningscall",
+        "chunk_id": 12,
+        "page_number": 10,
+        "keyword_score": 3
+      },
+      {
+        "document_name": "earningscall (1)",
+        "chunk_id": 3,
+        "page_number": 3,
+        "keyword_score": 3
+      }
+    ],
+    "relevant_chunks": []
+  },
+  {
+    "id": 6,
+    "question": "What were the quarterly revenues in Q2?",
+    "candidates": [
+      {
+        "document_name": "earningscall (1)",
+        "chunk_id": 4,
+        "page_number": 4,
+        "keyword_score": 3
+      },
+      {
+        "document_name": "earningscall (1)",
+        "chunk_id": 2,
+        "page_number": 2,
+        "keyword_score": 2
+      },
+      {
+        "document_name": "earningscall (1)",
+        "chunk_id": 7,
+        "page_number": 6,
+        "keyword_score": 2
+      }
+    ],
+    "relevant_chunks": []
+  },
+  {
+    "id": 7,
+    "question": "What was the revenue growth in constant currency terms?",
+    "candidates": [
+      {
+        "document_name": "earningscall",
+        "chunk_id": 5,
+        "page_number": 5,
+        "keyword_score": 5
+      },
+      {
+        "document_name": "earningscall",
+        "chunk_id": 8,
+        "page_number": 7,
+        "keyword_score": 5
+      },
+      {
+        "document_name": "earningscall (1)",
+        "chunk_id": 3,
+        "page_number": 3,
+        "keyword_score": 5
+      }
+    ],
+    "relevant_chunks": []
+  },
+  {
+    "id": 8,
+    "question": "What was the revenue growth in the first half of the year?",
+    "candidates": [
+      {
+        "document_name": "earningscall",
+        "chunk_id": 8,
+        "page_number": 7,
+        "keyword_score": 4
+      },
+      {
+        "document_name": "earningscall",
+        "chunk_id": 10,
+        "page_number": 8,
+        "keyword_score": 4
+      },
+      {
+        "document_name": "earningscall",
+        "chunk_id": 12,
+        "page_number": 10,
+        "keyword_score": 4
+      }
+    ],
+    "relevant_chunks": []
+  },
+  {
+    "id": 9,
+    "question": "How much did acquisitions contribute to sequential revenue growth?",
+    "candidates": [
+      {
+        "document_name": "earningscall",
+        "chunk_id": 5,
+        "page_number": 5,
+        "keyword_score": 4
+      },
+      {
+        "document_name": "earningscall (1)",
+        "chunk_id": 4,
+        "page_number": 4,
+        "keyword_score": 4
+      },
+      {
+        "document_name": "earningscall (1)",
+        "chunk_id": 3,
+        "page_number": 3,
+        "keyword_score": 3
+      }
+    ],
+    "relevant_chunks": []
+  },
+  {
+    "id": 10,
+    "question": "What was Infosys's full-year FY26 revenue and constant currency revenue growth?",
+    "candidates": [
+      {
+        "document_name": "earningscall (3)",
+        "chunk_id": 2,
+        "page_number": 2,
+        "keyword_score": 8
+      },
+      {
+        "document_name": "earningscall (3)",
+        "chunk_id": 4,
+        "page_number": 4,
+        "keyword_score": 8
+      },
+      {
+        "document_name": "earningscall (3)",
+        "chunk_id": 8,
+        "page_number": 7,
+        "keyword_score": 8
+      }
+    ],
+    "relevant_chunks": []
+  },
+  {
+    "id": 11,
+    "question": "What was Infosys's Q1 FY26 free cash flow and cash-to-net-profit conversion?",
+    "candidates": [
+      {
+        "document_name": "earningscall (1)",
+        "chunk_id": 4,
+        "page_number": 4,
+        "keyword_score": 9
+      },
+      {
+        "document_name": "earningscall",
+        "chunk_id": 5,
+        "page_number": 5,
+        "keyword_score": 8
+      },
+      {
+        "document_name": "earningscall",
+        "chunk_id": 21,
+        "page_number": 17,
+        "keyword_score": 7
+      }
+    ],
+    "relevant_chunks": []
+  },
+  {
+    "id": 12,
+    "question": "What were the revenue and operating margin reported in the Northstar Technologies Q2 FY2026 transcript?",
+    "candidates": [
+      {
+        "document_name": "chunks",
+        "chunk_id": 1,
+        "page_number": 1,
+        "keyword_score": 8
+      },
+      {
+        "document_name": "sample_earnings_call_transcript",
+        "chunk_id": 1,
+        "page_number": 1,
+        "keyword_score": 8
+      },
+      {
+        "document_name": "earningscall (1)",
+        "chunk_id": 3,
+        "page_number": 3,
+        "keyword_score": 5
+      }
+    ],
+    "relevant_chunks": []
+  },
+  {
+    "id": 13,
+    "question": "How did the change in India's labor codes affect Infosys's Q3 FY26 operating margin?",
+    "candidates": [
+      {
+        "document_name": "earningscall (2)",
+        "chunk_id": 4,
+        "page_number": 4,
+        "keyword_score": 8
+      },
+      {
+        "document_name": "earningscall (3)",
+        "chunk_id": 4,
+        "page_number": 4,
+        "keyword_score": 6
+      },
+      {
+        "document_name": "earningscall (1)",
+        "chunk_id": 4,
+        "page_number": 4,
+        "keyword_score": 5
+      }
+    ],
+    "relevant_chunks": []
+  },
+  {
+    "id": 14,
+    "question": "How did compensation increases and currency movements affect Infosys's Q1 FY26 sequential operating margin?",
+    "candidates": [
+      {
+        "document_name": "earningscall",
+        "chunk_id": 5,
+        "page_number": 5,
+        "keyword_score": 8
+      },
+      {
+        "document_name": "earningscall (1)",
+        "chunk_id": 4,
+        "page_number": 4,
+        "keyword_score": 8
+      },
+      {
+        "document_name": "earningscall",
+        "chunk_id": 7,
+        "page_number": 6,
+        "keyword_score": 7
+      }
+    ],
+    "relevant_chunks": []
+  },
+  {
+    "id": 15,
+    "question": "What was Infosys's Q4 FY26 reported and adjusted EPS growth in INR terms?",
+    "candidates": [
+      {
+        "document_name": "earningscall (3)",
+        "chunk_id": 4,
+        "page_number": 4,
+        "keyword_score": 9
+      },
+      {
+        "document_name": "earningscall",
+        "chunk_id": 5,
+        "page_number": 5,
+        "keyword_score": 5
+      },
+      {
+        "document_name": "earningscall",
+        "chunk_id": 25,
+        "page_number": 19,
+        "keyword_score": 5
+      }
+    ],
+    "relevant_chunks": []
+  },
+  {
+    "id": 16,
+    "question": "How did Project Maximus and lower third-party costs contribute as tailwinds to Infosys's Q1 FY26 operating margin?",
+    "candidates": [
+      {
+        "document_name": "earningscall",
+        "chunk_id": 7,
+        "page_number": 6,
+        "keyword_score": 12
+      },
+      {
+        "document_name": "earningscall (3)",
+        "chunk_id": 4,
+        "page_number": 4,
+        "keyword_score": 11
+      },
+      {
+        "document_name": "earningscall (3)",
+        "chunk_id": 8,
+        "page_number": 7,
+        "keyword_score": 11
+      }
+    ],
+    "relevant_chunks": []
+  },
+  {
+    "id": 17,
+    "question": "What was Infosys's employee headcount and attrition rate at the end of Q1 FY26?",
+    "candidates": [
+      {
+        "document_name": "earningscall (3)",
+        "chunk_id": 5,
+        "page_number": 5,
+        "keyword_score": 7
+      },
+      {
+        "document_name": "earningscall (1)",
+        "chunk_id": 4,
+        "page_number": 4,
+        "keyword_score": 6
+      },
+      {
+        "document_name": "earningscall",
+        "chunk_id": 7,
+        "page_number": 6,
+        "keyword_score": 5
+      }
+    ],
+    "relevant_chunks": []
+  },
+  {
+    "id": 18,
+    "question": "What was Infosys's total employee headcount and fresher hiring in Q2 FY26?",
+    "candidates": [
+      {
+        "document_name": "earningscall (1)",
+        "chunk_id": 4,
+        "page_number": 4,
+        "keyword_score": 6
+      },
+      {
+        "document_name": "earningscall (3)",
+        "chunk_id": 13,
+        "page_number": 11,
+        "keyword_score": 6
+      },
+      {
+        "document_name": "earningscall (2)",
+        "chunk_id": 5,
+        "page_number": 5,
+        "keyword_score": 4
+      }
+    ],
+    "relevant_chunks": []
+  },
+  {
+    "id": 19,
+    "question": "What was Infosys's year-end headcount and voluntary attrition rate in Q4 FY26?",
+    "candidates": [
+      {
+        "document_name": "earningscall (3)",
+        "chunk_id": 5,
+        "page_number": 5,
+        "keyword_score": 10
+      },
+      {
+        "document_name": "earningscall (2)",
+        "chunk_id": 20,
+        "page_number": 16,
+        "keyword_score": 6
+      },
+      {
+        "document_name": "earningscall",
+        "chunk_id": 7,
+        "page_number": 6,
+        "keyword_score": 5
+      }
+    ],
+    "relevant_chunks": []
+  },
+  {
+    "id": 20,
+    "question": "What was the value of Infosys's mega deal with the NHS in the U.K. and which sector did it expand?",
+    "candidates": [
+      {
+        "document_name": "earningscall",
+        "chunk_id": 25,
+        "page_number": 19,
+        "keyword_score": 9
+      },
+      {
+        "document_name": "earningscall (2)",
+        "chunk_id": 2,
+        "page_number": 2,
+        "keyword_score": 8
+      },
+      {
+        "document_name": "earningscall (1)",
+        "chunk_id": 3,
+        "page_number": 3,
+        "keyword_score": 7
+      }
+    ],
+    "relevant_chunks": []
+  },
+  {
+    "id": 21,
+    "question": "What was Infosys's large deal TCV and regional deal count across Americas and Europe in Q2 FY26?",
+    "candidates": [
+      {
+        "document_name": "earningscall (3)",
+        "chunk_id": 6,
+        "page_number": 6,
+        "keyword_score": 9
+      },
+      {
+        "document_name": "earningscall (1)",
+        "chunk_id": 4,
+        "page_number": 4,
+        "keyword_score": 7
+      },
+      {
+        "document_name": "earningscall (3)",
+        "chunk_id": 5,
+        "page_number": 5,
+        "keyword_score": 7
+      }
+    ],
+    "relevant_chunks": []
+  },
+  {
+    "id": 22,
+    "question": "How many large deals and what total TCV did Infosys sign across full-year FY26, and which acquisitions were referenced for FY27?",
+    "candidates": [
+      {
+        "document_name": "earningscall (3)",
+        "chunk_id": 6,
+        "page_number": 6,
+        "keyword_score": 9
+      },
+      {
+        "document_name": "earningscall (3)",
+        "chunk_id": 8,
+        "page_number": 7,
+        "keyword_score": 9
+      },
+      {
+        "document_name": "earningscall",
+        "chunk_id": 5,
+        "page_number": 5,
+        "keyword_score": 8
+      }
+    ],
+    "relevant_chunks": []
+  },
+  {
+    "id": 23,
+    "question": "What were the main drivers of Infosys's revenue growth and realization improvements in Q1 FY26?",
+    "candidates": [
+      {
+        "document_name": "earningscall",
+        "chunk_id": 3,
+        "page_number": 3,
+        "keyword_score": 6
+      },
+      {
+        "document_name": "earningscall",
+        "chunk_id": 5,
+        "page_number": 5,
+        "keyword_score": 6
+      },
+      {
+        "document_name": "earningscall (1)",
+        "chunk_id": 4,
+        "page_number": 4,
+        "keyword_score": 6
+      }
+    ],
+    "relevant_chunks": []
+  },
+  {
+    "id": 24,
+    "question": "Which industry verticals and geographies grew above company average for Infosys in FY26?",
+    "candidates": [
+      {
+        "document_name": "earningscall (3)",
+        "chunk_id": 6,
+        "page_number": 6,
+        "keyword_score": 8
+      },
+      {
+        "document_name": "earningscall",
+        "chunk_id": 5,
+        "page_number": 5,
+        "keyword_score": 7
+      },
+      {
+        "document_name": "earningscall (3)",
+        "chunk_id": 4,
+        "page_number": 4,
+        "keyword_score": 7
+      }
+    ],
+    "relevant_chunks": []
+  },
+  {
+    "id": 25,
+    "question": "How many AI agents had Infosys built in Q1 FY26, and what productivity impact was reported for a global financial services client?",
+    "candidates": [
+      {
+        "document_name": "earningscall (2)",
+        "chunk_id": 3,
+        "page_number": 3,
+        "keyword_score": 10
+      },
+      {
+        "document_name": "earningscall (1)",
+        "chunk_id": 9,
+        "page_number": 8,
+        "keyword_score": 9
+      },
+      {
+        "document_name": "earningscall (3)",
+        "chunk_id": 10,
+        "page_number": 9,
+        "keyword_score": 9
+      }
+    ],
+    "relevant_chunks": []
+  },
+  {
+    "id": 26,
+    "question": "What did Infosys say in Q4 FY26 about the shift from generative AI to agentic AI and its AI engagements with Hertz and BP?",
+    "candidates": [
+      {
+        "document_name": "earningscall (3)",
+        "chunk_id": 8,
+        "page_number": 7,
+        "keyword_score": 9
+      },
+      {
+        "document_name": "earningscall (1)",
+        "chunk_id": 8,
+        "page_number": 7,
+        "keyword_score": 7
+      },
+      {
+        "document_name": "earningscall (3)",
+        "chunk_id": 3,
+        "page_number": 3,
+        "keyword_score": 7
+      }
+    ],
+    "relevant_chunks": []
+  },
+  {
+    "id": 27,
+    "question": "What enterprise AI project scale, developer code generation volume, and internal invoice automation cash flow impact did Infosys report in Q2 FY26?",
+    "candidates": [
+      {
+        "document_name": "earningscall (1)",
+        "chunk_id": 8,
+        "page_number": 7,
+        "keyword_score": 9
+      },
+      {
+        "document_name": "earningscall (3)",
+        "chunk_id": 4,
+        "page_number": 4,
+        "keyword_score": 9
+      },
+      {
+        "document_name": "earningscall",
+        "chunk_id": 4,
+        "page_number": 4,
+        "keyword_score": 7
+      }
+    ],
+    "relevant_chunks": []
+  },
+  {
+    "id": 28,
+    "question": "What tariff, geopolitical, and discretionary spending risks did Infosys highlight across Manufacturing and Retail in FY26?",
+    "candidates": [
+      {
+        "document_name": "earningscall (1)",
+        "chunk_id": 7,
+        "page_number": 6,
+        "keyword_score": 8
+      },
+      {
+        "document_name": "earningscall (3)",
+        "chunk_id": 6,
+        "page_number": 6,
+        "keyword_score": 8
+      },
+      {
+        "document_name": "earningscall",
+        "chunk_id": 7,
+        "page_number": 6,
+        "keyword_score": 7
+      }
+    ],
+    "relevant_chunks": []
+  },
+  {
+    "id": 29,
+    "question": "What key business risks and margin pressures were identified in the Northstar Technologies Q2 FY2026 transcript?",
+    "candidates": [
+      {
+        "document_name": "chunks",
+        "chunk_id": 1,
+        "page_number": 1,
+        "keyword_score": 7
+      },
+      {
+        "document_name": "sample_earnings_call_transcript",
+        "chunk_id": 1,
+        "page_number": 1,
+        "keyword_score": 7
+      },
+      {
+        "document_name": "earningscall (1)",
+        "chunk_id": 7,
+        "page_number": 6,
+        "keyword_score": 5
+      }
+    ],
+    "relevant_chunks": []
+  },
+  {
+    "id": 30,
+    "question": "What revenue growth and operating margin guidance did Infosys set for FY27 in Q4 FY26, and what client and acquisition impacts were factored in?",
+    "candidates": [
+      {
+        "document_name": "earningscall",
+        "chunk_id": 8,
+        "page_number": 7,
+        "keyword_score": 9
+      },
+      {
+        "document_name": "earningscall (3)",
+        "chunk_id": 8,
+        "page_number": 7,
+        "keyword_score": 9
+      },
+      {
+        "document_name": "earningscall (3)",
+        "chunk_id": 4,
+        "page_number": 4,
+        "keyword_score": 8
+      }
+    ],
+    "relevant_chunks": []
+  }
+]
